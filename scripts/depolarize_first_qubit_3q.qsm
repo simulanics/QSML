@@ -1,0 +1,28 @@
+// Three-qubit register: entangle first two, depolarize only the first
+seed 21
+qudit 2
+
+// Start in |000>
+state a = init(|0>)
+state b = init(|0>)
+state c = init(|0>)
+ab = tensor(a, b)
+psi = tensor(ab, c)
+
+// Bell on qubits 1–2 (third idle)
+operator H1 = H otimes Id otimes Id
+chan UH = unitary(H1)
+psi = apply(psi, UH)
+operator CX12 = CNOT otimes Id
+chan UCX12 = unitary(CX12)
+psi = apply(psi, UCX12)
+
+// Depolarize the first qubit in a 3-qubit register
+chan D1 = depolarize(0.2, 3)
+psi = apply(psi, D1)
+
+// Local checks
+operator ZII = Z otimes Id otimes Id
+operator IZI = Id otimes Z otimes Id
+expect z1 = expect(psi, ZII)
+expect z2 = expect(psi, IZI)

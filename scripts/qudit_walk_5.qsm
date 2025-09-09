@@ -1,0 +1,16 @@
+// 5-level qudit cyclic “walk” via Xd
+seed 3
+qudit 5
+
+state s = initd(|3>, 5)
+
+// three cyclic shifts: |3> -> |1>
+operator X5 = Xd(5)
+chan UX = unitary(X5)
+s = apply(s, UX)
+s = apply(s, UX)
+s = apply(s, UX)
+
+// phase readout
+operator Z5 = Zd(5)
+expect z = expect(s, Z5)

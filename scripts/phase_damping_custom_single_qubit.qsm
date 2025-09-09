@@ -1,0 +1,19 @@
+// Explicit dephasing channel via Kraus ops (useful when you want dephasing, not depolarizing)
+seed 5
+qudit 2
+
+// Start in |+>
+state s = init(|0>)
+chan UH = unitary(H)    // H on the single qubit
+s = apply(s, UH)
+
+// Kraus: K0 = sqrt(1-p) I, K1 = sqrt(p) Z with p=0.25
+operator I1 = I
+operator Z1 = Z
+chan PD = kraus({ 0.8660254037844386 * I1, 0.5 * Z1 })  // sqrt(0.75), sqrt(0.25)
+s = apply(s, PD)
+
+operator X1 = X
+operator Zobs = Z
+expect x = expect(s, X1)
+expect z = expect(s, Zobs)

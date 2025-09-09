@@ -1,0 +1,13 @@
+// General-D depolarizing channel shrinks ⟨Z7⟩ by (1-p)
+seed 13
+qudit 7
+
+state s = initd(|2>, 7)
+
+operator Z7 = Zd(7)
+expect z0 = expect(s, Z7)
+
+chan Dany = depolarizeD(0.35, 7)
+s = apply(s, Dany)
+
+expect z1 = expect(s, Z7)

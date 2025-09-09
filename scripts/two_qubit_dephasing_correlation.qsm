@@ -1,0 +1,36 @@
+// Dephasing on both qubits: correlation drop in ⟨X⊗X⟩, ⟨Z⊗Z⟩
+seed 23
+qudit 2
+
+// Build Bell state
+state a = init(|0>)
+state b = init(|0>)
+psi = tensor(a, b)
+
+operator H1 = H otimes Id
+chan UH = unitary(H1)
+psi = apply(psi, UH)
+
+chan UCX = unitary(CNOT)   // do not tensor Id
+psi = apply(psi, UCX)
+
+// Baseline
+operator XX = X otimes X
+operator ZZ = Z otimes Z
+expect xx0 = expect(psi, XX)
+expect zz0 = expect(psi, ZZ)
+
+// Dephasing p1=0.12 on qubit1, p2=0.18 on qubit2
+operator I1 = Id otimes Id
+operator Z1 = Z  otimes Id
+chan PD1 = kraus({ 0.938083151964686 * I1, 0.3464101615137755 * Z1 }) // sqrt(0.88), sqrt(0.12)
+psi = apply(psi, PD1)
+
+operator I2 = Id otimes Id
+operator Z2 = Id otimes Z
+chan PD2 = kraus({ 0.9055385138137417 * I2, 0.4242640687119285 * Z2 }) // sqrt(0.82), sqrt(0.18)
+psi = apply(psi, PD2)
+
+// Post-noise correlations
+expect xx1 = expect(psi, XX)
+expect zz1 = expect(psi, ZZ)

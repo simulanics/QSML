@@ -1,0 +1,30 @@
+// EPR-based link quality proxy: ⟨XX⟩ and ⟨ZZ⟩ degrade under depolarizing noise
+seed 7
+qudit 2
+
+state a = init(|0>)
+state b = init(|0>)
+ab = tensor(a, b)
+
+// Create Bell state
+operator H1 = H otimes Id
+chan UH = unitary(H1)
+ab = apply(ab, UH)
+
+// CNOT already acts on 2 qubits — do NOT tensor Id
+chan UCX = unitary(CNOT)
+ab = apply(ab, UCX)
+
+// Baseline correlations
+operator XX = X otimes X
+operator ZZ = Z otimes Z
+expect xx0 = expect(ab, XX)
+expect zz0 = expect(ab, ZZ)
+
+// Channel noise on first qubit only (models a noisy fiber hop)
+chan D1 = depolarize(0.2, 2)
+ab = apply(ab, D1)
+
+// Post-noise correlations
+expect xx1 = expect(ab, XX)
+expect zz1 = expect(ab, ZZ)

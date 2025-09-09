@@ -1,0 +1,23 @@
+// Two-qubit entangle + amplitude damping on first qubit
+seed 1
+qudit 2
+
+state q0 = init(|1>)
+state q1 = init(|0>)
+psi = tensor(q0, q1)
+
+// Put qubit-0 in superposition and entangle with qubit-1
+operator H1 = H otimes Id
+chan UH = unitary(H1)
+psi = apply(psi, UH)
+
+chan UCN = unitary(CNOT)
+psi = apply(psi, UCN)
+
+// Amplitude damping (acts on first qubit of a 2-qubit register)
+chan AD = amplitude_damp(0.25, 2)
+psi = apply(psi, AD)
+
+// Local observable Z ⊗ I
+operator ZI = Z otimes Id
+expect e = expect(psi, ZI)

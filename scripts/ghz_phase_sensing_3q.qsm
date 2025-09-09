@@ -1,0 +1,39 @@
+// 3-qubit GHZ phase sensing: parity ⟨X⊗X⊗X⟩ vs a uniform phase φ on all qubits
+seed 9
+qudit 2
+
+// |000>
+state q0 = init(|0>)
+state q1 = init(|0>)
+state q2 = init(|0>)
+q01 = tensor(q0, q1)
+psi = tensor(q01, q2)
+
+// GHZ = (|000> + |111>)/√2 using nearest-neighbor CNOTs
+operator H1 = H otimes Id otimes Id
+chan UH = unitary(H1)
+psi = apply(psi, UH)
+
+operator CX12 = CNOT otimes Id
+chan UCX12 = unitary(CX12)
+psi = apply(psi, UCX12)
+
+operator CX23 = Id otimes CNOT
+chan UCX23 = unitary(CX23)
+psi = apply(psi, UCX23)
+
+// Uniform unknown phase φ on each qubit (here φ=0.4)
+operator RZphi = RZ(0.4)
+operator RZall = RZphi otimes RZphi otimes RZphi
+chan Uphi = unitary(RZall)
+psi = apply(psi, Uphi)
+
+// Small dephasing on qubit 1 (p=0.05)
+operator I1 = Id otimes Id otimes Id
+operator Z1 = Z  otimes Id otimes Id
+chan PD1 = kraus({ 0.9746794344808963 * I1, 0.223606797749979 * Z1 }) // sqrt(0.95), sqrt(0.05)
+psi = apply(psi, PD1)
+
+// Readout: GHZ parity
+operator XXX = X otimes X otimes X
+expect parity = expect(psi, XXX)

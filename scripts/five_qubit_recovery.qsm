@@ -1,0 +1,26 @@
+// [[5,1,3]] demo: flip one qubit, recover, compare ⟨Z⊗Z⊗Z⊗Z⊗Z⟩
+seed 11
+qudit 2
+
+// Build |00000>
+state q0 = init(|0>)
+state q1 = init(|0>)
+state q2 = init(|0>)
+state q3 = init(|0>)
+state q4 = init(|0>)
+q01 = tensor(q0, q1)
+q012 = tensor(q01, q2)
+q0123 = tensor(q012, q3)
+q = tensor(q0123, q4)
+
+// X error on the 3rd qubit
+operator E = Id otimes Id otimes X otimes Id otimes Id
+chan UE = unitary(E)
+q = apply(q, UE)
+
+// Compare observable before/after recovery
+operator ZZZZZ = Z otimes Z otimes Z otimes Z otimes Z
+expect before = expect(q, ZZZZZ)
+
+qrec = error_correct(q, [[5,1,3]])
+expect after = expect(qrec, ZZZZZ)

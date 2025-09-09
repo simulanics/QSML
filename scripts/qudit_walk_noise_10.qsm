@@ -1,0 +1,22 @@
+// 10-ary cyclic symbol walk with interspersed noise (models multi-level modems/sensors)
+seed 101
+qudit 10
+
+// Start at |0>, walk k steps, then add D-ary noise and read out ⟨Zd⟩
+state s = initd(|0>, 10)
+
+operator X10 = Xd(10)
+chan UX = unitary(X10)
+s = apply(s, UX)
+s = apply(s, UX)
+s = apply(s, UX)
+s = apply(s, UX)  // 4 steps -> |4>
+
+operator Z10 = Zd(10)
+expect z_before = expect(s, Z10)
+
+// Channel noise p=0.28 on 10-level system
+chan Dany = depolarizeD(0.28, 10)
+s = apply(s, Dany)
+
+expect z_after = expect(s, Z10)

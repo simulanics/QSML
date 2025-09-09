@@ -1,0 +1,17 @@
+// Oscillator algebra: normal-ordering & CCR
+seed 5
+oscillator 12
+algebra Osc = { a, adag, I | CCR }
+
+// coherent state and number expectation
+state coh = coherent(0.6, 12)
+operator N12 = Nop(12)
+expect nbar = expect(coh, N12)
+
+// normal-order a† a a† a, then evaluate on |α>
+operator NO = normal_order(adag(12)*a(12)*adag(12)*a(12), 12)
+expect v = expect(coh, NO)
+
+// CCR sanity: [a, a†] = I
+operator Com = a*adag - adag*a
+expect comm_val = expect(coh, Com)

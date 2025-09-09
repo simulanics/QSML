@@ -1,0 +1,20 @@
+// Two-qubit Bell state: ⟨ZZ⟩ and a projective measurement
+seed 7
+qudit 2
+
+state a = init(|0>)
+state b = init(|0>)
+psi = tensor(a, b)
+
+// H on first qubit, then CNOT
+operator H1 = H otimes Id
+chan UH = unitary(H1)
+psi = apply(psi, UH)
+
+chan UCN = unitary(CNOT)
+psi = apply(psi, UCN)
+
+// Expectation and measurement of ZZ
+operator ZZ = Z otimes Z
+expect eZZ = expect(psi, ZZ)
+r = measure(psi, ZZ)

@@ -1,0 +1,15 @@
+// Photon statistics: ⟨N⟩, ⟨N^2⟩ and normal-ordered ⟨a†a†aa⟩ (g2(0) components)
+seed 4
+oscillator 25
+
+state coh = coherent(0.8, 25)
+operator N = Nop(25)
+operator N2 = N * N
+
+// Numerator for g2(0): ⟨a† a† a a⟩ via normal ordering
+operator AAdAA = normal_order(adag(25)*adag(25)*a(25)*a(25), 25)
+
+expect n = expect(coh, N)
+expect n2 = expect(coh, N2)
+expect num_g2 = expect(coh, AAdAA)
+// g2(0) = num_g2 / (n*n)   (compute ratio externally if desired)

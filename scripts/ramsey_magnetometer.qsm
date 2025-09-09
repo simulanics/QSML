@@ -1,0 +1,31 @@
+// Ramsey interferometry with T1 (amplitude damping) and dephasing
+seed 42
+qudit 2
+
+// |0> --H-- RZ(phi) --H-- measure Z
+state s = init(|0>)
+
+// Put in superposition
+chan UH = unitary(H)
+s = apply(s, UH)
+
+// Phase accumulation φ
+operator RZphi = RZ(0.72)   // ~0.72 rad
+chan Uphi = unitary(RZphi)
+s = apply(s, Uphi)
+
+// Environmental noise on the sensor
+// Dephasing: K0 = sqrt(1-p) I, K1 = sqrt(p) Z  with p = 0.15
+operator I1 = I
+operator Z1 = Z
+chan PD = kraus({ 0.9219544457292888 * I1, 0.3872983346207417 * Z1 }) // sqrt(0.85), sqrt(0.15)
+s = apply(s, PD)
+
+// T1 relaxation (amplitude damping) with gamma=0.08
+chan AD = amplitude_damp(0.08, 1)
+s = apply(s, AD)
+
+// Final H and readout ⟨Z⟩
+chan UH2 = unitary(H)
+s = apply(s, UH2)
+expect signal = expect(s, Z)

@@ -1,0 +1,19 @@
+// Qutrit (d=3) phase-encoded symbol through a D-ary depolarizing link
+seed 11
+qudit 3
+
+// Prepare |1> symbol
+state s = initd(|1>, 3)
+
+// Observables: X3 and Z3 expectations as coarse proxies of symbol integrity
+operator X3 = Xd(3)
+operator Z3 = Zd(3)
+expect x0 = expect(s, X3)
+expect z0 = expect(s, Z3)
+
+// D-ary depolarizing with p=0.35 on the transmitted trit
+chan Dany = depolarizeD(0.35, 3)
+s = apply(s, Dany)
+
+expect x1 = expect(s, X3)
+expect z1 = expect(s, Z3)

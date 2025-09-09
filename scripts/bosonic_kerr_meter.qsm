@@ -1,0 +1,13 @@
+// Bosonic Kerr resonator: ⟨H⟩ for H = ω N + (χ/2) N (N - 1) on a coherent state
+seed 3
+oscillator 30
+
+state coh = coherent(1.2, 30)   // |α|=1.2, trunc=30
+operator N = Nop(30)
+operator N2 = N * N
+
+// Parameters (choose whatever you like)
+operator H = 1.0 * N + 0.02 * ( N2 - N )  // ω=1.0, χ=0.04 -> (χ/2)=0.02
+expect energy = expect(coh, H)
+expect nbar = expect(coh, N)
+expect n2 = expect(coh, N2)

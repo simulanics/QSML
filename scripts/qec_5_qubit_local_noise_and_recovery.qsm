@@ -1,0 +1,32 @@
+// [[5,1,3]]-style single-qubit noise + toy recovery (demo mapping)
+// Note: Prototype recovery targets single-qubit Pauli errors on a 5-qubit register.
+seed 8
+qudit 2
+
+// |00000>
+state q0 = init(|0>)
+state q1 = init(|0>)
+state q2 = init(|0>)
+state q3 = init(|0>)
+state q4 = init(|0>)
+q01 = tensor(q0, q1)
+q012 = tensor(q01, q2)
+q0123 = tensor(q012, q3)
+q = tensor(q0123, q4)
+
+// Baseline parity
+operator ZZZZZ = Z otimes Z otimes Z otimes Z otimes Z
+expect z0 = expect(q, ZZZZZ)
+
+// Local single-qubit depolarizing on qubit 1 (only) with p=0.18
+chan D1 = depolarize(0.18, 5)
+q = apply(q, D1)
+
+// Parity before toy recovery
+expect z_noise = expect(q, ZZZZZ)
+
+// Toy recovery (prototype)
+qrec = error_correct(q, [[5,1,3]])
+
+// After recovery
+expect z_rec = expect(qrec, ZZZZZ)
